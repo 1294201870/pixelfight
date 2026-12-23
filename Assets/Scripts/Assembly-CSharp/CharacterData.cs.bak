@@ -1,0 +1,223 @@
+using System.Runtime.InteropServices;
+using UnityEngine;
+using UnityEngine.Networking;
+
+public class CharacterData : NetworkBehaviour
+{
+	[SyncVar]
+	private int hp;
+
+	[SyncVar]
+	private int score;
+
+	private int localhp;
+
+	private static int kCmdCmdSummitHp;
+
+	private static int kCmdCmdTellServerWhoWasHit;
+
+	public int Networkhp
+	{
+		get
+		{
+			return hp;
+		}
+		[param: In]
+		set
+		{
+			SetSyncVar(value, ref hp, 1u);
+		}
+	}
+
+	public int Networkscore
+	{
+		get
+		{
+			return score;
+		}
+		[param: In]
+		set
+		{
+			SetSyncVar(value, ref score, 2u);
+		}
+	}
+
+	private void Start()
+	{
+		GetComponent<Character>().isMulti = true;
+		if (base.isServer)
+		{
+			GetComponent<Character>().isServer = true;
+		}
+		if (!base.isLocalPlayer)
+		{
+			GetComponent<Character>().IAmDummy();
+			GetComponent<CharacerAI>().enabled = false;
+		}
+		base.gameObject.name = "PixelFighter" + base.netId.ToString();
+	}
+
+	[Command]
+	private void CmdSummitHp(int p)
+	{
+		Networkhp = p;
+	}
+
+	[ClientCallback]
+	public void hit(int p)
+	{
+		if (NetworkClient.active && base.isLocalPlayer)
+		{
+			localhp -= p;
+			if (localhp <= 0)
+			{
+				localhp = 0;
+			}
+			CallCmdSummitHp(localhp);
+		}
+	}
+
+	[Command]
+	public void CmdTellServerWhoWasHit(string uniqueID, float kb, float ls, int dmg)
+	{
+		GameObject gameObject = GameObject.Find(uniqueID);
+		gameObject.GetComponent<CharacterData>();
+		gameObject.GetComponent<Character>().hit(kb, ls, dmg);
+		MonoBehaviour.print(uniqueID + " : " + dmg);
+	}
+
+	private void UNetVersion()
+	{
+	}
+
+	protected static void InvokeCmdCmdSummitHp(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdSummitHp called on client.");
+		}
+		else
+		{
+			((CharacterData)obj).CmdSummitHp((int)reader.ReadPackedUInt32());
+		}
+	}
+
+	protected static void InvokeCmdCmdTellServerWhoWasHit(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdTellServerWhoWasHit called on client.");
+		}
+		else
+		{
+			((CharacterData)obj).CmdTellServerWhoWasHit(reader.ReadString(), reader.ReadSingle(), reader.ReadSingle(), (int)reader.ReadPackedUInt32());
+		}
+	}
+
+	public void CallCmdSummitHp(int p)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdSummitHp called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			CmdSummitHp(p);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write((short)0);
+		networkWriter.Write((short)5);
+		networkWriter.WritePackedUInt32((uint)kCmdCmdSummitHp);
+		networkWriter.Write(GetComponent<NetworkIdentity>().netId);
+		networkWriter.WritePackedUInt32((uint)p);
+		SendCommandInternal(networkWriter, 0, "CmdSummitHp");
+	}
+
+	public void CallCmdTellServerWhoWasHit(string uniqueID, float kb, float ls, int dmg)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdTellServerWhoWasHit called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			CmdTellServerWhoWasHit(uniqueID, kb, ls, dmg);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write((short)0);
+		networkWriter.Write((short)5);
+		networkWriter.WritePackedUInt32((uint)kCmdCmdTellServerWhoWasHit);
+		networkWriter.Write(GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(uniqueID);
+		networkWriter.Write(kb);
+		networkWriter.Write(ls);
+		networkWriter.WritePackedUInt32((uint)dmg);
+		SendCommandInternal(networkWriter, 0, "CmdTellServerWhoWasHit");
+	}
+
+	static CharacterData()
+	{
+		kCmdCmdSummitHp = 1412702152;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(CharacterData), kCmdCmdSummitHp, InvokeCmdCmdSummitHp);
+		kCmdCmdTellServerWhoWasHit = -1648645695;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(CharacterData), kCmdCmdTellServerWhoWasHit, InvokeCmdCmdTellServerWhoWasHit);
+		NetworkCRC.RegisterBehaviour("CharacterData", 0);
+	}
+
+	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
+	{
+		if (forceAll)
+		{
+			writer.WritePackedUInt32((uint)hp);
+			writer.WritePackedUInt32((uint)score);
+			return true;
+		}
+		bool flag = false;
+		if ((base.syncVarDirtyBits & 1) != 0)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.WritePackedUInt32((uint)hp);
+		}
+		if ((base.syncVarDirtyBits & 2) != 0)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.WritePackedUInt32((uint)score);
+		}
+		if (!flag)
+		{
+			writer.WritePackedUInt32(base.syncVarDirtyBits);
+		}
+		return flag;
+	}
+
+	public override void OnDeserialize(NetworkReader reader, bool initialState)
+	{
+		if (initialState)
+		{
+			hp = (int)reader.ReadPackedUInt32();
+			score = (int)reader.ReadPackedUInt32();
+			return;
+		}
+		int num = (int)reader.ReadPackedUInt32();
+		if ((num & 1) != 0)
+		{
+			hp = (int)reader.ReadPackedUInt32();
+		}
+		if ((num & 2) != 0)
+		{
+			score = (int)reader.ReadPackedUInt32();
+		}
+	}
+}

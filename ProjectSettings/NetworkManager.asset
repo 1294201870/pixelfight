@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!149 &1
+NetworkManager:
+  m_ObjectHideFlags: 0
+  m_DebugLevel: 2
+  m_Sendrate: 15
+  m_AssetToPrefab:
+    2b19f25054479482a86b62eb9290a34a: {fileID: 147589, guid: 707fa289c8f2d56439350e71bf7cb4ae, type: 2}
+    c52622355ca1f473f9a946699c4e179e: {fileID: 147589, guid: 542e1a70905c28d4aa6a8376e698863c, type: 2}
+    d06c2ba6934cf4cd0ac607cf2132b402: {fileID: 147589, guid: f9650d0e422e9db41abaaf088b1545df, type: 2}
+    e2046218f7eea4795b72797acc2debe2: {fileID: 147589, guid: 4448db25a03580f4bb45874b6b5c62b6, type: 2}
+    387b0048041d84a03bbb14c289448b95: {fileID: 147589, guid: 3ce73173d6f4c7b4997e6a07633785f0, type: 2}
+    0fd42149758fd4348b42a6a877d6c4b0: {fileID: 147589, guid: 6b231893d959b084d95d5f2f8fc094d0, type: 2}
+    094af169efc3e4ad6a8edfc7dec63c51: {fileID: 147589, guid: 1e468c04c363c334a9c9d6886ca7aea9, type: 2}
+    18e823a90037f48e190625f10e404c52: {fileID: 147589, guid: 53b1da6db55178b41af183e06b029bf4, type: 2}
+    f8710f1caee1949bab5c46e6b536bbae: {fileID: 147589, guid: 0de28540d992e14428c1c5b7154d59a7, type: 2}
+    64992aedcdd5f461e9cb834c02dd4893: {fileID: 147589, guid: cf370d48d0bd78a4fa19982669e36691, type: 2}
+    738e916fbd68f4e99b3ffaf374f474e5: {fileID: 147589, guid: 1f322473555a2cd4e9cc5f315c536991, type: 2}
+    128db7ff95ea84200868fb653c52ae26: {fileID: 147589, guid: 39566fcd879e6484fb8fb1b042ea4721, type: 2}

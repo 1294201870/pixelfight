@@ -1,0 +1,237 @@
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using UnityEngine;
+using UnityEngine.Networking;
+using UnityEngine.UI;
+
+[NetworkSettings(channel = 0, sendInterval = 0.1f)]
+public class Player_SyncPosition : NetworkBehaviour
+{
+	[SyncVar(hook = "SyncPositionValues")]
+	private Vector3 syncPos;
+
+	[SerializeField]
+	private Transform myTransform;
+
+	private float lerpRate;
+
+	private float normalLerpRate = 16f;
+
+	private float fasterLerpRate = 27f;
+
+	private Vector3 lastPos;
+
+	private float threshold = 0.5f;
+
+	private NetworkClient nClient;
+
+	private int latency;
+
+	private Text latencyText;
+
+	private List<Vector3> syncPosList = new List<Vector3>();
+
+	[SerializeField]
+	private bool useHistoricalLerping;
+
+	private float closeEnough = 0.11f;
+
+	private static int kCmdCmdProvidePositionToServer;
+
+	public Vector3 NetworksyncPos
+	{
+		get
+		{
+			return syncPos;
+		}
+		[param: In]
+		set
+		{
+			Player_SyncPosition player_SyncPosition = this;
+			if (NetworkServer.localClientActive && !base.syncVarHookGuard)
+			{
+				base.syncVarHookGuard = true;
+				SyncPositionValues(value);
+				base.syncVarHookGuard = false;
+			}
+			SetSyncVar(value, ref player_SyncPosition.syncPos, 1u);
+		}
+	}
+
+	private void Start()
+	{
+		nClient = GameObject.Find("NetworkManager").GetComponent<NetworkManager>().client;
+		latencyText = GameObject.Find("Latency Text").GetComponent<Text>();
+		lerpRate = normalLerpRate;
+	}
+
+	private void Update()
+	{
+		LerpPosition();
+		ShowLatency();
+	}
+
+	private void FixedUpdate()
+	{
+		TransmitPosition();
+	}
+
+	private void LerpPosition()
+	{
+		if (!base.isLocalPlayer)
+		{
+			if (useHistoricalLerping)
+			{
+				HistoricalLerping();
+			}
+			else
+			{
+				OrdinaryLerping();
+			}
+		}
+	}
+
+	[Command]
+	private void CmdProvidePositionToServer(Vector3 pos)
+	{
+		NetworksyncPos = pos;
+	}
+
+	[ClientCallback]
+	private void TransmitPosition()
+	{
+		if (NetworkClient.active && base.isLocalPlayer && Vector3.Distance(myTransform.position, lastPos) > threshold)
+		{
+			CallCmdProvidePositionToServer(myTransform.position);
+			lastPos = myTransform.position;
+		}
+	}
+
+	[Client]
+	private void SyncPositionValues(Vector3 latestPos)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogWarning("[Client] function 'System.Void Player_SyncPosition::SyncPositionValues(UnityEngine.Vector3)' called on server");
+			return;
+		}
+		NetworksyncPos = latestPos;
+		syncPosList.Add(syncPos);
+	}
+
+	private void ShowLatency()
+	{
+		if (base.isLocalPlayer)
+		{
+			latency = nClient.GetRTT();
+			latencyText.text = latency.ToString();
+		}
+	}
+
+	private void OrdinaryLerping()
+	{
+		myTransform.position = Vector3.Lerp(myTransform.position, syncPos, Time.deltaTime * lerpRate);
+	}
+
+	private void HistoricalLerping()
+	{
+		if (syncPosList.Count > 0)
+		{
+			myTransform.position = Vector3.Lerp(myTransform.position, syncPosList[0], Time.deltaTime * lerpRate);
+			if (Vector3.Distance(myTransform.position, syncPosList[0]) < closeEnough)
+			{
+				syncPosList.RemoveAt(0);
+			}
+			if (syncPosList.Count > 10)
+			{
+				lerpRate = fasterLerpRate;
+			}
+			else
+			{
+				lerpRate = normalLerpRate;
+			}
+		}
+	}
+
+	private void UNetVersion()
+	{
+	}
+
+	protected static void InvokeCmdCmdProvidePositionToServer(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdProvidePositionToServer called on client.");
+		}
+		else
+		{
+			((Player_SyncPosition)obj).CmdProvidePositionToServer(reader.ReadVector3());
+		}
+	}
+
+	public void CallCmdProvidePositionToServer(Vector3 pos)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdProvidePositionToServer called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			CmdProvidePositionToServer(pos);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write((short)0);
+		networkWriter.Write((short)5);
+		networkWriter.WritePackedUInt32((uint)kCmdCmdProvidePositionToServer);
+		networkWriter.Write(GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(pos);
+		SendCommandInternal(networkWriter, 0, "CmdProvidePositionToServer");
+	}
+
+	static Player_SyncPosition()
+	{
+		kCmdCmdProvidePositionToServer = -400872570;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(Player_SyncPosition), kCmdCmdProvidePositionToServer, InvokeCmdCmdProvidePositionToServer);
+		NetworkCRC.RegisterBehaviour("Player_SyncPosition", 0);
+	}
+
+	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
+	{
+		if (forceAll)
+		{
+			writer.Write(syncPos);
+			return true;
+		}
+		bool flag = false;
+		if ((base.syncVarDirtyBits & 1) != 0)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(syncPos);
+		}
+		if (!flag)
+		{
+			writer.WritePackedUInt32(base.syncVarDirtyBits);
+		}
+		return flag;
+	}
+
+	public override void OnDeserialize(NetworkReader reader, bool initialState)
+	{
+		if (initialState)
+		{
+			syncPos = reader.ReadVector3();
+			return;
+		}
+		int num = (int)reader.ReadPackedUInt32();
+		if ((num & 1) != 0)
+		{
+			SyncPositionValues(reader.ReadVector3());
+		}
+	}
+}

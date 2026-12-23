@@ -1,0 +1,263 @@
+using System.Runtime.InteropServices;
+using UnityEngine;
+using UnityEngine.Networking;
+using UnityEngine.UI;
+
+[NetworkSettings(channel = 0, sendInterval = 0.1f)]
+public class PlayerSyncMovement : NetworkBehaviour
+{
+	[SyncVar]
+	public Vector3 syncPos;
+
+	[SyncVar]
+	public Vector3 scale;
+
+	[SerializeField]
+	private Transform myTransform;
+
+	[SerializeField]
+	private float lerpRate = 20f;
+
+	private Vector3 lastPos;
+
+	private Vector3 oldScale;
+
+	private float threshold = 0.05f;
+
+	private NetworkClient nClient;
+
+	private int latency;
+
+	private Text latencyText;
+
+	private static int kCmdCmdProvidePositionToServer;
+
+	private static int kCmdCmdProvideScaleToServer;
+
+	public Vector3 NetworksyncPos
+	{
+		get
+		{
+			return syncPos;
+		}
+		[param: In]
+		set
+		{
+			SetSyncVar(value, ref syncPos, 1u);
+		}
+	}
+
+	public Vector3 Networkscale
+	{
+		get
+		{
+			return scale;
+		}
+		[param: In]
+		set
+		{
+			SetSyncVar(value, ref scale, 2u);
+		}
+	}
+
+	private void Start()
+	{
+		nClient = GameObject.Find("NetworkManager").GetComponent<NetworkManager>().client;
+		latencyText = GameObject.Find("Latency Text").GetComponent<Text>();
+		oldScale = Vector3.zero;
+	}
+
+	private void Update()
+	{
+		if (!base.isLocalPlayer)
+		{
+			myTransform.position = Vector3.Lerp(myTransform.position, syncPos, Time.deltaTime * lerpRate);
+			myTransform.localScale = scale;
+		}
+		ShowLatency();
+	}
+
+	private void FixedUpdate()
+	{
+		TransmitPosition();
+	}
+
+	[Command]
+	private void CmdProvidePositionToServer(Vector3 pos)
+	{
+		NetworksyncPos = pos;
+	}
+
+	[Command]
+	private void CmdProvideScaleToServer(Vector3 scl)
+	{
+		Networkscale = scl;
+	}
+
+	[ClientCallback]
+	private void TransmitPosition()
+	{
+		if (!NetworkClient.active || !base.isLocalPlayer)
+		{
+			return;
+		}
+		if (oldScale != myTransform.localScale)
+		{
+			CallCmdProvideScaleToServer(myTransform.localScale);
+			oldScale = myTransform.localScale;
+		}
+		if (Vector3.Distance(myTransform.position, lastPos) > threshold)
+		{
+			if (base.isServer)
+			{
+				NetworksyncPos = myTransform.position;
+			}
+			else
+			{
+				CallCmdProvidePositionToServer(myTransform.position);
+			}
+			lastPos = myTransform.position;
+		}
+	}
+
+	private void ShowLatency()
+	{
+		if (base.isLocalPlayer)
+		{
+			latency = nClient.GetRTT();
+			latencyText.text = "latency" + latency + " ms";
+		}
+	}
+
+	private void UNetVersion()
+	{
+	}
+
+	protected static void InvokeCmdCmdProvidePositionToServer(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdProvidePositionToServer called on client.");
+		}
+		else
+		{
+			((PlayerSyncMovement)obj).CmdProvidePositionToServer(reader.ReadVector3());
+		}
+	}
+
+	protected static void InvokeCmdCmdProvideScaleToServer(NetworkBehaviour obj, NetworkReader reader)
+	{
+		if (!NetworkServer.active)
+		{
+			Debug.LogError("Command CmdProvideScaleToServer called on client.");
+		}
+		else
+		{
+			((PlayerSyncMovement)obj).CmdProvideScaleToServer(reader.ReadVector3());
+		}
+	}
+
+	public void CallCmdProvidePositionToServer(Vector3 pos)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdProvidePositionToServer called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			CmdProvidePositionToServer(pos);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write((short)0);
+		networkWriter.Write((short)5);
+		networkWriter.WritePackedUInt32((uint)kCmdCmdProvidePositionToServer);
+		networkWriter.Write(GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(pos);
+		SendCommandInternal(networkWriter, 0, "CmdProvidePositionToServer");
+	}
+
+	public void CallCmdProvideScaleToServer(Vector3 scl)
+	{
+		if (!NetworkClient.active)
+		{
+			Debug.LogError("Command function CmdProvideScaleToServer called on server.");
+			return;
+		}
+		if (base.isServer)
+		{
+			CmdProvideScaleToServer(scl);
+			return;
+		}
+		NetworkWriter networkWriter = new NetworkWriter();
+		networkWriter.Write((short)0);
+		networkWriter.Write((short)5);
+		networkWriter.WritePackedUInt32((uint)kCmdCmdProvideScaleToServer);
+		networkWriter.Write(GetComponent<NetworkIdentity>().netId);
+		networkWriter.Write(scl);
+		SendCommandInternal(networkWriter, 0, "CmdProvideScaleToServer");
+	}
+
+	static PlayerSyncMovement()
+	{
+		kCmdCmdProvidePositionToServer = 14283229;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(PlayerSyncMovement), kCmdCmdProvidePositionToServer, InvokeCmdCmdProvidePositionToServer);
+		kCmdCmdProvideScaleToServer = -301921070;
+		NetworkBehaviour.RegisterCommandDelegate(typeof(PlayerSyncMovement), kCmdCmdProvideScaleToServer, InvokeCmdCmdProvideScaleToServer);
+		NetworkCRC.RegisterBehaviour("PlayerSyncMovement", 0);
+	}
+
+	public override bool OnSerialize(NetworkWriter writer, bool forceAll)
+	{
+		if (forceAll)
+		{
+			writer.Write(syncPos);
+			writer.Write(scale);
+			return true;
+		}
+		bool flag = false;
+		if ((base.syncVarDirtyBits & 1) != 0)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(syncPos);
+		}
+		if ((base.syncVarDirtyBits & 2) != 0)
+		{
+			if (!flag)
+			{
+				writer.WritePackedUInt32(base.syncVarDirtyBits);
+				flag = true;
+			}
+			writer.Write(scale);
+		}
+		if (!flag)
+		{
+			writer.WritePackedUInt32(base.syncVarDirtyBits);
+		}
+		return flag;
+	}
+
+	public override void OnDeserialize(NetworkReader reader, bool initialState)
+	{
+		if (initialState)
+		{
+			syncPos = reader.ReadVector3();
+			scale = reader.ReadVector3();
+			return;
+		}
+		int num = (int)reader.ReadPackedUInt32();
+		if ((num & 1) != 0)
+		{
+			syncPos = reader.ReadVector3();
+		}
+		if ((num & 2) != 0)
+		{
+			scale = reader.ReadVector3();
+		}
+	}
+}
