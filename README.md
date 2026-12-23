@@ -37,6 +37,14 @@ ground and when not already attacking or hit-stunned.
 - `ProjectSettings/InputManager.asset` — P1/P2 input mapping (Wave = U,
   Wave2 = O)
 
+## Technical documentation
+
+- [实现解析与维护手册 (Chinese implementation guide)](docs/IMPLEMENTATION_GUIDE.md)
+  — scene/prefab hierarchy, input, physics, Animator combos, guard/counter
+  rules, AI, projectile and terrain mesh destruction, effects, shaders,
+  camera, UI, and known pitfalls. The document describes the local `main`
+  tree, which includes the newer direct-wave feature.
+
 ## License and provenance
 
 **New contributions are MIT licensed** — see [LICENSE](LICENSE).
