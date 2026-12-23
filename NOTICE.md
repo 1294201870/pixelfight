@@ -40,11 +40,17 @@ not by itself put those works in the public domain or grant a license. The
 original credits must be preserved. If you are the rightsholder and want this
 port handled differently, please open an issue or contact the maintainer.
 
-## What this means for publishing
+## What this means now that the repository is public
 
-- For a **private study/continuation repository**, keeping this NOTICE and the
-  original credit visible is the practical archival approach.
-- For a **public release distributed under MIT**, the safe path is a clean
-  remake: keep only non-copied gameplay ideas, the MIT-licensed new code and
-  newly created/relicensed assets. Replace the original art, audio, fonts and
-  decompiled code. See README.md for the planned split.
+The maintainer has chosen to publish this repository as an **unofficial public
+fan recovery / preservation archive**. Public visibility on GitHub is not a
+license from the original rightsholder and does not convert the original game
+code, art, audio or fonts to MIT. Keep this NOTICE and the original credit
+visible, and be prepared to remove or replace material if the original
+rightsholder asks.
+
+For any **product, commercial release or fully MIT-licensed distribution**,
+the safe path is still a clean remake: keep only non-copied gameplay ideas,
+the MIT-licensed new code and newly created/relicensed assets. Replace the
+original art, audio, fonts and decompiled code. See README.md for the project
+split.

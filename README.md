@@ -9,6 +9,10 @@ The recovered project has been repaired to run in the built-in render
 working UGUI menus and direct access to the ranged sword wave for human
 players.
 
+**Public repository:** <https://github.com/1294201870/pixelfight> (`main`).
+It is an unofficial fan preservation project, not an official release by the
+original author.
+
 ## Controls
 
 | Action | Player 1 | Player 2 (Local PVP) |
@@ -42,8 +46,8 @@ ground and when not already attacking or hit-stunned.
 - [实现解析与维护手册 (Chinese implementation guide)](docs/IMPLEMENTATION_GUIDE.md)
   — scene/prefab hierarchy, input, physics, Animator combos, guard/counter
   rules, AI, projectile and terrain mesh destruction, effects, shaders,
-  camera, UI, and known pitfalls. The document describes the local `main`
-  tree, which includes the newer direct-wave feature.
+  camera, UI, and known pitfalls. The document describes the published
+  `main` tree, which includes the newer direct-wave feature.
 
 ## License and provenance
 
@@ -57,8 +61,13 @@ MIT-distributable clean remake.
 
 ## Version control
 
-The project uses a local Git repository (`main`). Unity caches such as
-`Library/`, `Temp/`, `Logs/`, `UserSettings/`, generated IDE project files and
-build outputs are ignored. Add a GitHub remote and push when ready; a
-**private** repository is recommended until the original-material rights are
-cleared or those materials are replaced.
+The project is published from `main` at
+<https://github.com/1294201870/pixelfight>. Git history keeps the unmodified
+2022 port baseline (`94cc922`, before the direct-wave feature) as an ancestor
+of the later gameplay and documentation commits. This makes the original
+port state easy to compare or branch for a clean remake.
+
+Unity caches such as `Library/`, `Temp/`, `Logs/`, `UserSettings/`, generated
+IDE project files and build outputs are ignored. Original recovered material
+is still not MIT-licensed (see [NOTICE.md](NOTICE.md)); making the repository
+public does not change that legal scope.

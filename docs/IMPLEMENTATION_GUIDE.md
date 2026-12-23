@@ -1,6 +1,6 @@
 # Ultimate Pixel Fighter 2.1D — 实现解析与维护手册
 
-> 适用版本：本仓库本地 `main`（含 2022 移植修复、玩家直接剑气 U/O、MIT 文档）。  
+> 适用版本：公开仓库 `1294201870/pixelfight` 的 `main`（含 2022 移植修复、玩家直接剑气 U/O、MIT 文档）。  
 > 引擎：Unity 2022.3.62f3，Built-in Render Pipeline；旧 Input Manager + `CrossPlatformInputManager`；旧版 UGUI `UnityEngine.UI.Text`。  
 > 说明：原游戏由 `fenglee` 制作（主菜单原文 “just another game by fenglee”）。本工程是从旧构建恢复的非官方移植版。代码是反编译产物，很多命名有拼写错误（`CharacerAI`、`CtrNoString`、`FlipToInputDierction`、`isEverybodyEnvolved`、`gdgd` 等）；**本文沿用实际名字**，修改时不要擅自重命名造成序列化引用断裂。
 
@@ -584,4 +584,4 @@ Object.Instantiate(Resources.Load("wave"),
 ### 文档边界
 
 - 本文描述**当前代码真实行为**，不是理想重制架构规范；bug/古怪逻辑在“已知陷阱”标明。若要 clean-room 重写，建议以本文的数据表/状态规则为需求清单，不复用原版反编译代码与资产。
-- 未在本次文档工作中修改任何玩法代码或AI数值；GitHub远程仍保留预剑气基线，是否公开/推送新提交由维护者决定。
+- 本文档工作没有修改任何玩法代码或AI数值。Git 历史保留每个阶段（预剑气基线 `94cc922`、直接剑气 `855893e`、MIT/来源说明 `0f57f87`、实现手册 `a8447c4` 及之后的文档修订）。公开仓库不会改变原版恢复素材的权利状态，详见 `NOTICE.md`。
