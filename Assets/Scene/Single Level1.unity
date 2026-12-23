@@ -13663,10 +13663,12 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: "\u65B9\u5411WASD\n\u8DF3\u8DC3K\n\u5730\u9762JJJJ\n\u5730\u9762II\u8DF3\u7A7A\u6280\u80FD\n\u7A7A\u4E2DJ\u4E0B\u5288\n\u7A7A\u4E2D
+  m_Text: "Sword Wave directly: U (P1) / O (P2)\n\n\u65B9\u5411WASD\n\u8DF3\u8DC3K\n\u5730\u9762JJJJ\n\u5730\u9762II\u8DF3\u7A7A\u6280\u80FD\n\u7A7A\u4E2DJ\u4E0B\u5288\n\u7A7A\u4E2D
     \u65B9\u5411+J \u98DE\u71D5\n\u7A7A\u4E2DI\u659C\u4E0B\u8E22\n\u7A7A\u683C\u9632\u5FA1
     \u53EF\u79FB\u52A8\n\u88AB\u653B\u51FB\u524D\u77AC\u95F4\u9632\u5FA1\uFF1A\u9632\u53CD\n\u9632\u53CD\u4E2D\u83B7\u5F97\u4E24\u79D2\u9738\u4F53\n\u9632\u5FA1\u4E2DK\uFF0C\u540E\u64A4\n\u9632\u5FA1\u4E2DJ\uFF0C\u5730\u9762\u98DE\u71D5\n\u51FB\u98DE\u4E0B\u843D\u4E2DK:\u53D7\u8EAB\n\u843D\u5730\u540E\u4E24\u79D2\u9738\u4F53\u4FDD\u62A4\nR
-    \u91CD\u65B0\u6E38\u620F\nESC \u9000\u51FA\u6E38\u620F"
+    \u91CD\u65B0\u6E38\u620F\nESC \u9000\u51FA\u6E38\u620F\n\nLong-press J follow-up
+    still works.\nPVP P1: WASD, J, I, K, Space, U\nPVP P2: Arrows, M, comma, period,
+    slash, O"
 --- !u!114 &406
 MonoBehaviour:
   m_ObjectHideFlags: 0

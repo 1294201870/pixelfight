@@ -229,3 +229,35 @@ InputManager:
     type: 0
     axis: 0
     joyNum: 0
+  - serializedVersion: 3
+    m_Name: Wave
+    descriptiveName: Player 1 direct ranged wave
+    descriptiveNegativeName:
+    negativeButton:
+    positiveButton: u
+    altNegativeButton:
+    altPositiveButton:
+    gravity: 1000
+    dead: 0.001
+    sensitivity: 1000
+    snap: 0
+    invert: 0
+    type: 0
+    axis: 0
+    joyNum: 0
+  - serializedVersion: 3
+    m_Name: Wave2
+    descriptiveName: Player 2 direct ranged wave
+    descriptiveNegativeName:
+    negativeButton:
+    positiveButton: o
+    altNegativeButton:
+    altPositiveButton:
+    gravity: 1000
+    dead: 0.001
+    sensitivity: 1000
+    snap: 0
+    invert: 0
+    type: 0
+    axis: 0
+    joyNum: 0

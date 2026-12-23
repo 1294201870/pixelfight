@@ -664,7 +664,16 @@ public class Character : MonoBehaviour
 				{
 					attackHold = 0f;
 				}
-				if (!isStateTag("attack") && (CrossPlatformInputManager.GetButtonDown("Slash" + CtrNoString()) || CrossPlatformInputManager.GetButtonDown("Kick" + CtrNoString())))
+				if (!isStateTag("attack") && CrossPlatformInputManager.GetButtonDown("Wave" + CtrNoString()))
+				{
+					// Direct ranged wave for human players, same move the AI calls directly via attack(5).
+					// Grounded-only to match the original long-press J follow-up route.
+					if (m_Grounded && !animator.GetBool("IsJump"))
+					{
+						attack(5);
+					}
+				}
+				else if (!isStateTag("attack") && (CrossPlatformInputManager.GetButtonDown("Slash" + CtrNoString()) || CrossPlatformInputManager.GetButtonDown("Kick" + CtrNoString())))
 				{
 					if (isBlockStance)
 					{

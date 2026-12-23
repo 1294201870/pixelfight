@@ -2160,18 +2160,18 @@ MonoBehaviour:
 
     Jump:K
 
-    Attack1:J
+    Slash:J
 
-    Attack2:K
+    Kick:I
 
     Defense:Space
 
+    Sword
+    Wave:U
+
     R:Restart
 
-    ESC:Quit
-    Game
-
-'
+    ESC:Quit Game'
 --- !u!114 &124
 MonoBehaviour:
   m_ObjectHideFlags: 0
